@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#030914"><title>SIFRA AI — Neural Interface</title>
+<style>
+:root{--cyan:#65f2ff;--blue:#168dff;--violet:#a78bfa;--ink:#030914;--muted:#91abc4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 30%,#12385a 0,#07172b 40%,#020610 78%);color:#e9fbff;font-family:system-ui,Arial;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:linear-gradient(#58eaff22 1px,transparent 1px),linear-gradient(90deg,#58eaff22 1px,transparent 1px);background-size:38px 38px}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:15px 5%;background:#020914dd;border-bottom:1px solid #65f2ff44;backdrop-filter:blur(18px)}
+.logo{font-weight:950;letter-spacing:.28em;color:var(--cyan);text-shadow:0 0 20px #27cfff}.logo small{display:block;font-size:8px;color:var(--muted);letter-spacing:.3em}
+.pill{border:1px solid #65f2ff55;border-radius:30px;padding:7px 11px;font-size:10px;color:#bafaff}
+main{width:min(1080px,94%);margin:25px auto 40px;display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.hero,.wide{grid-column:1/-1}.hero{text-align:center;padding:10px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.3em}h1{font-size:clamp(28px,5vw,48px);letter-spacing:.17em;margin:8px 0;text-shadow:0 0 24px #2abfff88}.sub{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.panel{position:relative;overflow:hidden;border:1px solid #65f2ff38;border-radius:17px;padding:17px;background:linear-gradient(145deg,#0b2440e8,#040d1eeF);box-shadow:0 12px 35px #0007,0 0 22px #10bfff13}
+.panel:before{content:"";position:absolute;top:0;left:15px;width:65px;height:1px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+h2{font-size:12px;letter-spacing:.18em;color:var(--cyan);margin:0 0 13px}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.hud div{text-align:center;border:1px solid #65f2ff30;border-radius:9px;padding:8px;background:#041326}.hud b{display:block;color:#9df8ff;font-size:10px}.hud span{display:block;color:#7898b5;font-size:8px;margin-top:3px;letter-spacing:.1em}
+.core-wrap{height:285px;display:grid;place-items:center;position:relative}.core{width:220px;max-width:65vw;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#1a4a70,#0a1c34 57%,transparent 69%);filter:drop-shadow(0 0 20px #23cfff55)}
+.core:before,.core:after{content:"";position:absolute;inset:1%;border:2px solid transparent;border-top-color:#9bfaff;border-bottom-color:#278fff;border-radius:50%;box-shadow:0 0 18px #32ddff55;animation:spin 11s linear infinite}
+.core:after{inset:12%;border:1px dashed #b39aff;animation:spin 17s linear infinite reverse}
+.core-center{width:37%;aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 25%,white,#7cf4ff 23%,#0878bf 57%,#07142b 78%);box-shadow:0 0 25px #40dcff,0 0 55px #20aaff88;animation:breathe 2.8s ease-in-out infinite}
+.core-center:after{content:"";position:absolute;inset:-30%;border:1px solid #8cf8ff66;border-radius:50%}
+.core.listening .core-center{background:radial-gradient(circle,white,#ffd18a,#ff8539,#45152a);box-shadow:0 0 30px #ff9a4d;animation:breathe .55s infinite}
+.wave{height:38px;display:flex;justify-content:center;align-items:center;gap:4px;margin-top:-15px}.wave i{width:3px;height:8px;border-radius:5px;background:var(--cyan);box-shadow:0 0 8px var(--cyan);opacity:.55}.wave.active i{opacity:1;animation:wave .7s ease-in-out infinite alternate}.wave i:nth-child(3n){animation-delay:.18s}.wave i:nth-child(2n){animation-delay:.32s}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{50%{transform:scale(1.1);filter:brightness(1.25)}}@keyframes wave{to{height:32px}}
+.status{text-align:center;color:var(--cyan);font-size:10px;letter-spacing:.16em;min-height:17px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+button,input,select,textarea{font:inherit}button{padding:10px;border:1px solid #65f2ff55;border-radius:10px;color:#eaffff;background:linear-gradient(130deg,#10436acc,#29275bcc);font-size:11px;cursor:pointer}button:hover{border-color:var(--cyan);box-shadow:0 0 15px #43dfff33}button.primary{grid-column:1/-1;background:linear-gradient(100deg,#087eb8,#3449ad);font-weight:800}button:disabled{opacity:.5}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:9px;color:var(--muted);letter-spacing:.13em}
+input,select,textarea{width:100%;min-width:0;padding:10px;border-radius:9px;color:#eaffff;background:#030d1d;border:1px solid #65f2ff44;outline:none}textarea{resize:vertical;min-height:65px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.messages{height:190px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.msg{max-width:88%;padding:9px 11px;border-radius:11px;font-size:12px;line-height:1.5;white-space:pre-wrap}.bot{border:1px solid #65f2ff33;border-left:2px solid var(--cyan);background:#0b38535c}.user{align-self:flex-end;border:1px solid #a78bfa55;background:#44377b55}
+.chatrow{display:flex;gap:7px}.chatrow input{flex:1}.chatrow button{white-space:nowrap}
+.note{color:var(--muted);font-size:10px;line-height:1.5;margin-top:10px}.task{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #65f2ff20;font-size:11px}.task input{width:auto}
+#floatRoot{position:fixed;right:18px;bottom:20px;z-index:9999;touch-action:none}.float-bubble{width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 35% 25%,#fff,#63efff 23%,#0874bd 55%,#07152b 78%);border:1px solid #a7fbff;box-shadow:0 0 18px #39dfff,0 0 42px #128dff88;touch-action:none}.float-bubble b{font-size:25px;color:#03172c}.float-bubble:after{content:"";position:absolute;inset:-8px;border:1px solid #65f2ff99;border-radius:50%;animation:ring 2.5s infinite}
+.float-card{position:absolute;right:0;bottom:78px;width:min(280px,calc(100vw - 35px));padding:14px;border:1px solid #65f2ff88;border-radius:16px;background:#06162af2;box-shadow:0 12px 40px #000b,0 0 25px #18bfff33;backdrop-filter:blur(16px);opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;transition:.2s}
+.float-card.open{opacity:1;transform:none;pointer-events:auto}.float-card h3{margin:0;color:var(--cyan);letter-spacing:.2em;font-size:13px}.float-card p{font-size:10px;color:var(--muted)}
+@keyframes ring{to{transform:scale(1.35);opacity:0}}
+footer{text-align:center;padding:0 12px 25px;color:#6788a5;font-size:9px;letter-spacing:.16em}
+@media(max-width:760px){main{grid-template-columns:1fr}.hero,.wide{grid-column:1}.core-wrap{height:260px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+</style></head>
+<body>
+<header><div class="logo">SIFRA<small>NEURAL PERSONAL ASSISTANT</small></div><div class="pill" id="topStatus">SYSTEM STANDBY</div></header>
+<main>
+<section class="hero"><div class="eyebrow">◈ PERSONAL INTELLIGENCE ONLINE ◈</div><h1>HELLO, I'M SIFRA</h1><div class="sub">Voice • Intelligence • Assistance</div></section>
+<section class="panel">
+ <div class="hud"><div><b>AI CORE</b><span id="aiState">LOCAL MODE</span></div><div><b>VOICE LINK</b><span id="voiceState">READY</span></div><div><b>SECURITY</b><span>DEVICE UI</span></div></div>
+ <div class="core-wrap"><div class="core" id="core"><div class="core-center"></div></div></div>
+ <div class="wave" id="wave" aria-label="voice activity"></div><div class="status" id="status">SYSTEM READY</div>
+ <div class="controls"><button class="primary" id="micBtn">🎙 START LISTENING</button><button id="wakeBtn">WAKE WORD: OFF</button><button id="testBtn">🔊 TEST VOICE</button><button id="stopBtn">■ STOP VOICE</button><button id="nativeBtn">📱 ANDROID ACTIONS</button></div>
+ <div class="field"><label>VOICE LANGUAGE</label><select id="lang"><option value="mr-IN">मराठी (India)</option><option value="hi-IN">हिन्दी (India)</option><option value="en-IN">English (India)</option></select></div>
+ <div class="field"><label>FEMALE VOICE PREFERENCE</label><select id="voiceChoice"><option value="female">Prefer a female voice (if installed)</option><option value="system">System default voice</option></select></div>
+ <div class="note">Female voice availability depends on voices installed on your Android/browser. This preference selects a matching voice when one exists; it cannot create a new voice.</div>
+</section>
+<section class="panel">
+ <h2>AI BRAIN CONNECTION</h2>
+ <div class="field"><label>YOUR SECURE BACKEND HTTPS URL</label><input id="backend" placeholder="https://your-server.example/chat"></div>
+ <button id="saveBackend" style="width:100%">CONNECT BACKEND</button>
+ <div class="note">The backend should accept POST JSON { "message": "...", "language": "mr-IN" } and return { "reply": "..." }. Do not place an API secret key in this HTML. Use a server-side key and HTTPS.</div>
+ <div class="field"><label>ANDROID APP SHORTCUTS</label><div class="row"><button data-app="https://www.youtube.com">YouTube</button><button data-app="https://web.whatsapp.com">WhatsApp Web</button></div><div class="row"><button data-app="https://www.google.com">Google</button><button id="torchBtn">Torch shortcut</button></div></div>
+ <div class="note">Web page can open websites. Launching installed Android apps, torch, calls and system settings requires the native APK bridge and Android permissions.</div>
+</section>
+<section class="panel wide">
+ <h2>COMMUNICATION CHANNEL</h2><div class="messages" id="messages"><div class="msg bot">नमस्कार! मी SIFRA आहे. Mic सुरू करा किंवा मेसेज टाइप करा. “Hey SIFRA” wake phrase हा foreground demo आहे.</div></div>
+ <div class="chatrow"><input id="chatInput" placeholder="Ask SIFRA anything…"><button id="sendBtn">SEND ➤</button></div>
+</section>
+<section class="panel">
+ <h2>SMART PERSONAL ASSISTANT</h2>
+ <div class="field"><label>ADD A REMINDER / NOTE</label><input id="taskInput" placeholder="उदा. उद्या ७ वाजता अभ्यास"><div class="row"><button id="addTask">SAVE REMINDER</button><button id="notifyBtn">ENABLE NOTIFICATIONS</button></div></div>
+ <div id="tasks"></div><div class="note">Reminders are saved locally in this browser on this device. Browser notifications may require permission and a supported secure context. For reliable alarms when the app is closed, use Android native scheduling.</div>
+</section>
+<section class="panel">
+ <h2>ANDROID BRIDGE STATUS</h2><div class="status" id="bridgeStatus">NATIVE BRIDGE NOT DETECTED</div>
+ <div class="note">When packaged inside your own Android WebView app, a developer can expose a restricted JavaScript interface for approved native actions. This standalone HTML cannot grant itself system access.</div>
+ <button id="nativeHelp" style="width:100%">SHOW ANDROID INTEGRATION GUIDE</button>
+</section>
+</main>
+<footer>SIFRA • HTML PROTOTYPE 4.0 • SECURE BY DESIGN</footer>
+
+<div id="floatRoot">
+ <div class="float-card" id="floatCard"><div class="row" style="align-items:center"><h3 style="flex:1">SIFRA MINI</h3><button id="closeFloat" style="flex:0 0 32px;padding:5px">×</button></div><div class="float-orb-wrap"></div><p id="floatStatus">READY TO ASSIST</p><div class="row"><button id="floatMic">🎙 TALK</button><button id="floatChat">OPEN CHAT</button></div></div>
+ <button class="float-bubble" id="floatBubble" aria-label="Drag or open SIFRA"><b>S</b></button>
+</div>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id), Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const wave=$('wave');wave.innerHTML=Array.from({length:25},()=>'<i></i>').join('');
+ let rec=null,wake=false,dragging=false,startX=0,startY=0,origX=0,origY=0;
+ const setStatus=t=>{$('status').textContent=t.toUpperCase();$('topStatus').textContent=t.toUpperCase();$('floatStatus').textContent=t.toUpperCase()};
+ const add=(t,who='bot')=>{let d=document.createElement('div');d.className='msg '+who;d.textContent=t;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight};
+ function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=$('lang').value;u.rate=.96;u.pitch=1.04;let voices=speechSynthesis.getVoices();if($('voiceChoice').value==='female'){let match=voices.find(v=>/^mr|^hi|^en/i.test(v.lang)&&/female|woman|zira|samantha|google.*(female|हिन्दी|मराठी)/i.test(v.name));if(match)u.voice=match;}speechSynthesis.speak(u)}
+ function answer(t){add(t);speak(t);setStatus('Response ready')}
+ function local(q){let s=q.toLowerCase();if(/date|तारीख/.test(s))return 'आजची तारीख '+new Date().toLocaleDateString('mr-IN',{dateStyle:'full'})+' आहे.';if(/time|वेळ|वाजले/.test(s))return 'आत्ताची वेळ '+new Date().toLocaleTimeString('mr-IN')+' आहे.';if(/hello|hi|नमस्कार|सिफ्रा/.test(s))return 'नमस्कार! मी SIFRA. सांगा, मी मदत करण्यासाठी तयार आहे.';if(/youtube/.test(s)){window.open('https://youtube.com','_blank','noopener');return 'YouTube उघडण्याचा प्रयत्न केला.'}if(/google/.test(s)){window.open('https://google.com','_blank','noopener');return 'Google उघडण्याचा प्रयत्न केला.'}if(/whatsapp/.test(s)){window.open('https://web.whatsapp.com','_blank','noopener');return 'WhatsApp Web उघडण्याचा प्रयत्न केला.'}if(/torch|flashlight|टॉर्च/.test(s))return nativeAction('torch');if(/call|फोन कर|कॉल/.test(s))return 'कॉल करण्यासाठी Android APK मधील native dialer integration आवश्यक आहे.';if(/open settings|सेटिंग/.test(s))return nativeAction('settings');return 'हा command basic mode मध्ये उपलब्ध नाही. ChatGPT AI Brain साठी secure backend जोडा.'}
+ function nativeAction(action){if(window.SIFRAAndroid&&typeof window.SIFRAAndroid[action]==='function'){try{window.SIFRAAndroid[action]();return 'Android action पाठवली.'}catch(e){return 'Android action अयशस्वी.'}}return 'हे feature APK मध्ये native Android bridge जोडल्यानंतर उपलब्ध होईल.'}
+ async function ask(q){q=q.trim();if(!q)return;add(q,'user');setStatus('Thinking');let url=$('backend').value.trim();if(url){try{let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:$('lang').value})});if(!r.ok)throw Error('HTTP '+r.status);let d=await r.json(),a=d.reply||d.answer;if(typeof a!=='string')throw Error('Missing reply');answer(a);$('aiState').textContent='CONNECTED';return}catch(e){answer('AI backend जोडता आले नाही. Server URL, CORS आणि HTTPS तपासा.');return}}answer(local(q))}
+ function listen(isWake=false){if(!Recognition){answer('या browser मध्ये speech recognition समर्थित नाही. Android Chrome वापरून पाहा.');return}if(rec)try{rec.stop()}catch(e){}rec=new Recognition();rec.lang=$('lang').value;rec.continuous=isWake;rec.interimResults=true;
+ rec.onstart=()=>{$('core').classList.add('listening');wave.classList.add('active');$('voiceState').textContent='LISTENING';$('micBtn').textContent='🎙 LISTENING…';setStatus(isWake?'Waiting for Hey SIFRA':'Listening')};
+ rec.onresult=e=>{let final='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)final+=e.results[i][0].transcript;if(final.trim()){if(isWake){if(/hey\s*sifra|हे\s*सिफ्रा|ए\s*सिफ्रा/i.test(final)){speak('Yes, I am listening. बोला!');listen(false)}}else{ask(final);try{rec.stop()}catch(e){}}}};
+ rec.onerror=e=>setStatus('Mic error: '+e.error);rec.onend=()=>{$('core').classList.remove('listening');wave.classList.remove('active');$('voiceState').textContent='READY';$('micBtn').textContent='🎙 START LISTENING';if(wake)setTimeout(()=>{if(wake)listen(true)},900);else setStatus('System ready')};try{rec.start()}catch(e){setStatus('Allow microphone permission')}}
+ $('micBtn').onclick=()=>{wake=false;listen(false)};$('wakeBtn').onclick=()=>{wake=!wake;$('wakeBtn').textContent='WAKE WORD: '+(wake?'ON':'OFF');if(wake)listen(true);else if(rec)try{rec.stop()}catch(e){}};
+ $('testBtn').onclick=()=>speak('नमस्कार! मी सिफ्रा आहे. मी तुमची मदत करण्यासाठी तयार आहे.');$('stopBtn').onclick=()=>{speechSynthesis.cancel();wake=false;$('wakeBtn').textContent='WAKE WORD: OFF';if(rec)try{rec.stop()}catch(e){}setStatus('Voice stopped')};
+ $('sendBtn').onclick=()=>{ask($('chatInput').value);$('chatInput').value=''};$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('sendBtn').click()});
+ $('saveBackend').onclick=()=>{let v=$('backend').value.trim();$('aiState').textContent=v?'URL SET':'LOCAL MODE';setStatus(v?'Backend URL entered':'No backend URL')};
+ document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>window.open(b.dataset.app,'_blank','noopener'));$('torchBtn').onclick=()=>answer(nativeAction('torch'));$('nativeBtn').onclick=()=>answer('Android app controls APK मध्ये native integration नंतर सुरू होतील.');$('nativeHelp').onclick=()=>answer('APK साठी Android Studio + Kotlin WebView, RECORD_AUDIO permission, foreground service आणि restricted @JavascriptInterface bridge आवश्यक. Wake word साठी dedicated on-device engine व microphone foreground-service rules पाळा.');
+ // Floating bubble drag and tap
+ const root=$('floatRoot'),bubble=$('floatBubble'),card=$('floatCard');let moved=false;
+ bubble.addEventListener('pointerdown',e=>{dragging=true;moved=false;startX=e.clientX;startY=e.clientY;let r=root.getBoundingClientRect();origX=window.innerWidth-r.right;origY=window.innerHeight-r.bottom;bubble.setPointerCapture(e.pointerId)});
+ bubble.addEventListener('pointermove',e=>{if(!dragging)return;let dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>7)moved=true;if(moved){root.style.right='auto';root.style.bottom='auto';root.style.left=Math.max(4,Math.min(window.innerWidth-72,window.innerWidth-origX-64+dx))+'px';root.style.top=Math.max(4,Math.min(window.innerHeight-72,window.innerHeight-origY-64+dy))+'px'}});
+ bubble.addEventListener('pointerup',()=>{dragging=false;if(!moved)card.classList.toggle('open')});
+ $('closeFloat').onclick=()=>card.classList.remove('open');$('floatMic').onclick=()=>{card.classList.remove('open');$('micBtn').click()};$('floatChat').onclick=()=>{card.classList.remove('open');$('chatInput').focus();document.querySelector('.wide').scrollIntoView({behavior:'smooth'})};
+ // local reminders
+ let tasks=JSON.parse(localStorage.getItem('sifraTasks')||'[]');
+ function renderTasks(){ $('tasks').innerHTML='';tasks.forEach((t,i)=>{let d=document.createElement('div');d.className='task';let c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.onchange=()=>{tasks[i].done=c.checked;saveTasks()};let s=document.createElement('span');s.textContent=t.text;s.style.flex='1';if(t.done)s.style.textDecoration='line-through';let b=document.createElement('button');b.textContent='×';b.onclick=()=>{tasks.splice(i,1);saveTasks()};d.append(c,s,b);$('tasks').append(d)})}
+ function saveTasks(){localStorage.setItem('sifraTasks',JSON.stringify(tasks));renderTasks()}
+ $('addTask').onclick=()=>{let t=$('taskInput').value.trim();if(!t)return;tasks.unshift({text:t,done:false});$('taskInput').value='';saveTasks();setStatus('Reminder saved locally')};renderTasks();
+ $('notifyBtn').onclick=async()=>{if(!('Notification'in window)){answer('या browser मध्ये notifications उपलब्ध नाहीत.');return}let p=await Notification.requestPermission();answer(p==='granted'?'Notifications permission मिळाली. Reminder scheduling साठी APK/native feature आवश्यक.':'Notification permission मिळाली नाही.')};
+ // Restricted native bridge presence indicator
+ $('bridgeStatus').textContent=window.SIFRAAndroid?'NATIVE BRIDGE DETECTED':'NATIVE BRIDGE NOT DETECTED';
+})();
+</script></body></html>
